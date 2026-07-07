@@ -1,0 +1,15 @@
+{
+  "name": "@pizza/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./types/product": "./types/product/index.ts",
+    "./types/category": "./types/category/index.ts"
+  },
+  "peerDependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "zod": "catalog:"
+  }
+}
