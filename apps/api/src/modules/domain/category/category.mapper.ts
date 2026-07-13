@@ -1,5 +1,5 @@
 import type { TGetAllProductCategoriesResponseDto } from '@pizza/contracts/types/category';
-import { Category } from 'generated/prisma/client';
+import { Category } from '../../../../generated/prisma/client';
 
 abstract class CategoryMapper {
   toDto(raw: Category[] | null): TGetAllProductCategoriesResponseDto {
