@@ -1,6 +1,12 @@
 export type {
   TAddProductToCartDto,
-  TPizzaSize,
-  TPizzaIngredients,
+  TCartItem,
+  TGetCartResponse,
+  TUpdateCartItemQuantityDto,
 } from "./dto.ts";
-export { AddProductToCartSchema } from "./dto.ts";
+export {
+  AddProductToCartSchema,
+  CartItemSchema,
+  GetCartResponseSchema,
+  UpdateCartItemQuantitySchema,
+} from "./dto.ts";

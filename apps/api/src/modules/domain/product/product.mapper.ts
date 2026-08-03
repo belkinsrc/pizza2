@@ -1,16 +1,21 @@
-import type { TGetAllProductsResponseDto } from '@pizza/contracts/types/product';
+import type {
+  TGetAllProductsResponseDto,
+  TProductSize,
+  TProductDough,
+} from '@pizza/contracts/types/product';
 import { Product } from '../../../../generated/prisma/client';
 
 abstract class ProductMapper {
-  toDto(raw: Product[] | null): TGetAllProductsResponseDto {
-    return (
-      raw?.map((product) => ({
-        id: product.id,
-        title: product.title,
-        price: product.price,
-        ingredients: product.ingredients,
-      })) || null
-    );
+  toDto(raw: Product[]): TGetAllProductsResponseDto {
+    return raw?.map((product) => ({
+      id: product.id,
+      title: product.title,
+      image: product.image,
+      price: product.price,
+      size: product.size as TProductSize,
+      dough: product.dough as TProductDough,
+      ingredients: product.ingredients,
+    }));
   }
 }
 

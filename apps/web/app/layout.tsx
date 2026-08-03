@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
-import { AppContainer } from "@/shared/components/app-container";
+
 import "@pizza/ui/globals.css";
 import "./app.css";
+import { AppContainer } from "@/shared/components/app-container";
+import { Providers } from "@/app";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -23,7 +25,9 @@ export default function RootLayout({
   return (
     <html lang="ru" className={`${nunito.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
-        <AppContainer>{children}</AppContainer>
+        <Providers>
+          <AppContainer>{children}</AppContainer>
+        </Providers>
       </body>
     </html>
   );

@@ -11,7 +11,7 @@ class ProductService {
     cursor?: Prisma.ProductWhereUniqueInput;
     where?: Prisma.ProductWhereInput;
     orderBy?: Prisma.ProductOrderByWithRelationInput;
-  }): Promise<Product[] | null> {
+  }): Promise<Product[]> {
     const { skip, take, cursor, where, orderBy } = params;
     return this.prismaService.product.findMany({
       skip,

@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { Plus } from "lucide-react";
-import { Button } from "@pizza/ui/components";
+import { ReactNode } from "react";
 
 interface TProductCardProps {
   title: string;
@@ -8,6 +7,7 @@ interface TProductCardProps {
   price: number;
   imageUrl: string;
   imageAlt?: string;
+  actionSlot?: ReactNode;
 }
 
 function ProductCard({
@@ -16,6 +16,7 @@ function ProductCard({
   price,
   imageUrl,
   imageAlt,
+  actionSlot,
 }: TProductCardProps) {
   return (
     <article className="flex w-full flex-col">
@@ -43,13 +44,7 @@ function ProductCard({
           <span className="font-bold">{price} ₽</span>
         </p>
 
-        <Button
-          variant="ghost"
-          className="h-auto rounded-ui bg-surface-accent-light px-5 py-3 text-button font-semibold text-primary hover:bg-surface-accent hover:text-primary"
-        >
-          <Plus className="size-4" strokeWidth={3} />
-          Добавить
-        </Button>
+        {actionSlot}
       </div>
     </article>
   );

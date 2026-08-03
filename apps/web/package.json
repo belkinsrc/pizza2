@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@pizza/ui": "workspace:*",
+    "@tanstack/react-pacer": "^0.22.1",
+    "@tanstack/react-query": "^5.101.2",
     "lucide-react": "^1.23.0",
     "next": "16.2.9",
     "radix-ui": "^1.6.1",
@@ -20,6 +22,8 @@
   "devDependencies": {
     "@pizza/contracts": "workspace:*",
     "@tailwindcss/postcss": "^4.3.2",
+    "@tanstack/eslint-plugin-query": "^5.101.2",
+    "@tanstack/react-query-devtools": "^5.101.2",
     "@types/node": "^20.19.43",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

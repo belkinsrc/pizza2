@@ -106,6 +106,7 @@ const createHttpClient = (config: THttpClientConfig): THttpClient => {
             ? (body as FormData)
             : JSON.stringify(body)
           : undefined,
+        credentials: "include",
       });
     } finally {
       clear();
