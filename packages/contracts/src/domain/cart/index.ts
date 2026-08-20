@@ -1,12 +1,13 @@
 export type {
+  TGetCartDto,
   TAddProductToCartDto,
   TCartItem,
-  TGetCartResponse,
+  TCartItemParams,
   TUpdateCartItemQuantityDto,
 } from "./dto.ts";
 export {
   AddProductToCartSchema,
+  CartItemParamsSchema,
   CartItemSchema,
-  GetCartResponseSchema,
   UpdateCartItemQuantitySchema,
 } from "./dto.ts";
