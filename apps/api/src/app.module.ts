@@ -7,6 +7,7 @@ import { CategoryModule } from './modules/domain/category/category.module';
 import { CartModule } from './modules/domain/cart/cart.module';
 import { RedisService } from './modules/common/redis/redis.service';
 import { RedisModule } from './modules/common/redis/redis.module';
+import { SessionModule } from './modules/domain/session/session.module';
 
 const connectionProvider = {
   provide: 'CONNECTION',
@@ -26,6 +27,7 @@ const connectionProvider = {
     ProductModule,
     CategoryModule,
     CartModule,
+    SessionModule,
   ],
   controllers: [AppController],
   providers: [AppService, connectionProvider],

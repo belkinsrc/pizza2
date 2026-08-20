@@ -17,7 +17,6 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
-    "zod": "catalog:",
     "@nestjs/common": "^11.1.27",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.27",
@@ -26,10 +25,12 @@
     "@prisma/client": "^7.8.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
+    "libphonenumber-js": "^1.13.10",
     "pg": "^8.22.0",
     "redis": "^6.1.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
