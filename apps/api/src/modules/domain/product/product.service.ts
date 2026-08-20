@@ -1,17 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { Prisma, Product } from '../../../../generated/prisma/client';
+import { Prisma } from '../../../../generated/prisma/client';
+
+const productListInclude = { productVariant: true } as const;
+
+type ProductListItem = Prisma.ProductGetPayload<{
+  include: typeof productListInclude;
+}>;
 
 @Injectable()
 class ProductService {
   constructor(private prismaService: PrismaService) {}
+
   async products(params: {
     skip?: number;
     take?: number;
     cursor?: Prisma.ProductWhereUniqueInput;
     where?: Prisma.ProductWhereInput;
     orderBy?: Prisma.ProductOrderByWithRelationInput;
-  }): Promise<Product[]> {
+  }): Promise<ProductListItem[]> {
     const { skip, take, cursor, where, orderBy } = params;
     return this.prismaService.product.findMany({
       skip,
@@ -19,8 +26,10 @@ class ProductService {
       cursor,
       where,
       orderBy,
+      include: productListInclude,
     });
   }
 }
 
 export { ProductService };
+export type { ProductListItem };
