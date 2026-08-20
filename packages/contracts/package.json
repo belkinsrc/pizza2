@@ -6,7 +6,8 @@
   "exports": {
     "./domain/product": "./src/domain/product/index.ts",
     "./domain/category": "./src/domain/category/index.ts",
-    "./domain/cart": "./src/domain/cart/index.ts"
+    "./domain/cart": "./src/domain/cart/index.ts",
+    "./cookies": "./src/cookies/index.ts"
   },
   "peerDependencies": {
     "zod": "catalog:"
