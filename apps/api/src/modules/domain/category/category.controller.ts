@@ -1,18 +1,16 @@
 import { Controller, Get } from '@nestjs/common';
 import { CategoryService } from './category.service';
-import { TGetAllProductCategoriesResponseDto } from '@pizza/contracts/types/category';
-import { CategoryMapper } from './category.mapper';
+import { TGetAllProductCategoriesResponseDto } from '@pizza/contracts/domain/category';
+import { toDto } from './mappers/category.mapper';
 
 @Controller('categories')
-class CategoryController extends CategoryMapper {
-  constructor(private categoryService: CategoryService) {
-    super();
-  }
+class CategoryController {
+  constructor(private categoryService: CategoryService) {}
 
   @Get()
   async getAllCategories(): Promise<TGetAllProductCategoriesResponseDto> {
     const categories = await this.categoryService.categories({});
-    return this.toDto(categories);
+    return toDto(categories);
   }
 }
 
