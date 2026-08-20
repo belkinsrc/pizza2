@@ -1,0 +1,93 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Ingredient {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  price     Int
+  image     String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  cartItem  CartItem[]
+}
+
+model Product {
+  id                    Int              @id @default(autoincrement())
+  title                 String
+  basePrice             Int
+  baseImage             String
+  ingredientDescription String
+  type                  EProductType
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  categoryId            Int
+  category              Category         @relation(fields: [categoryId], references: [id])
+  productVariant        ProductVariant[]
+
+  @@index([categoryId])
+}
+
+model ProductVariant {
+  id        Int        @id @default(autoincrement())
+  size      String?
+  dough     String?
+  volume    String?
+  image     String?
+  price     Int
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  productId Int
+  product   Product    @relation(fields: [productId], references: [id])
+  cartItem  CartItem[]
+}
+
+model Cart {
+  id               Int        @id @default(autoincrement())
+  createdAt        DateTime   @default(now())
+  ownerPhoneNumber String     @unique
+  owner            User       @relation(fields: [ownerPhoneNumber], references: [phoneNumber])
+  items            CartItem[]
+}
+
+model CartItem {
+  id                    Int            @id @default(autoincrement())
+  quantity              Int
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  cartId                Int
+  variantId             Int
+  cart                  Cart           @relation(fields: [cartId], references: [id])
+  variant               ProductVariant @relation(fields: [variantId], references: [id])
+  additionalIngredients Ingredient[]
+}
+
+model User {
+  phoneNumber String   @id
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  cart        Cart?
+  orders      Order[]
+}
+
+model Order {
+  id               Int      @id @default(autoincrement())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  ownerPhoneNumber String
+  owner            User     @relation(fields: [ownerPhoneNumber], references: [phoneNumber])
+}
