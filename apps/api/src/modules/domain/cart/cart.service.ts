@@ -1,14 +1,19 @@
-import crypto from 'crypto';
 import { Injectable } from '@nestjs/common';
 import {
   type TAddProductToCartDto,
-  TGetCartResponse,
+  type TCartItem,
+  type TGetCartDto,
   CartItemSchema,
   TUpdateCartItemQuantityDto,
-} from '@pizza/contracts/types/cart';
+} from '@pizza/contracts/domain/cart';
 import { RedisService } from '../../common/redis/redis.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { calculateItemTotalPrice } from './utils/calculate-item-total-price';
+import { calculateTotalPrice } from './utils/calculate-total-price';
+import { calculateUnitPrice } from './utils/calculate-unit-price';
+import { getItemVariant } from './utils/get-item-variant';
+import { haveSameIngredientIds } from './utils/have-same-ingredient-ids';
+import { cartSelect } from './model/consts';
+import { toDto } from './mappers/cart.mapper';
 
 @Injectable()
 class CartService {
@@ -21,31 +26,133 @@ class CartService {
 
   async addProductToCart(
     addProductDto: TAddProductToCartDto,
-    cartToken: string,
+    userPhoneNumber: string,
   ) {
-    const partsOfProduct = await this.prismaService.product.findUnique({
-      where: { id: addProductDto.id },
-      select: { title: true, price: true, image: true },
+    const cartResult = await this.prismaService.cart.findUniqueOrThrow({
+      where: { ownerPhoneNumber: userPhoneNumber },
+      select: { id: true },
     });
-    const product = Object.assign(
-      { amount: 1, totalPrice: partsOfProduct?.price ?? 0 },
-      addProductDto,
-      partsOfProduct,
+    const cartId = cartResult.id;
+    const additionalIngredientIds = addProductDto.additionalIngredientIds ?? [];
+
+    const existingItems = await this.prismaService.cartItem.findMany({
+      where: { cartId, variantId: addProductDto.productVariantId },
+      select: {
+        id: true,
+        additionalIngredients: { select: { id: true } },
+      },
+    });
+    const matchingItem = existingItems.find((item) =>
+      haveSameIngredientIds(
+        item.additionalIngredients.map((ingredient) => ingredient.id),
+        additionalIngredientIds,
+      ),
     );
 
+    if (matchingItem) {
+      await this.prismaService.cartItem.update({
+        where: { id: matchingItem.id },
+        data: { quantity: { increment: 1 } },
+      });
+      return;
+    }
+
+    await this.prismaService.cartItem.create({
+      data: {
+        cartId,
+        variantId: addProductDto.productVariantId,
+        quantity: 1,
+        additionalIngredients: {
+          connect: additionalIngredientIds.map((id) => ({ id })),
+        },
+      },
+    });
+  }
+
+  async addProductToGuestCart(
+    addProductDto: TAddProductToCartDto,
+    cartToken: string,
+  ) {
+    const additionalIngredientIds = addProductDto.additionalIngredientIds ?? [];
+    const redisKey = `${this.CART_REDIS_KEY_PREFIX}${cartToken}`;
+
+    const rawHash = await this.redisService.client.hGetAll(redisKey);
+    const matchingItem = Object.values(rawHash)
+      .map((str) => JSON.parse(str) as TCartItem)
+      .find(
+        (item) =>
+          item.variant.id === addProductDto.productVariantId &&
+          haveSameIngredientIds(
+            item.additionalIngredients.map((ingredient) => ingredient.id),
+            additionalIngredientIds,
+          ),
+      );
+
+    if (matchingItem) {
+      matchingItem.quantity += 1;
+      matchingItem.totalPrice = calculateTotalPrice(
+        matchingItem.unitPrice,
+        matchingItem.quantity,
+      );
+
+      await this.redisService.client.hSet(
+        redisKey,
+        String(matchingItem.id),
+        JSON.stringify(matchingItem),
+      );
+      return;
+    }
+
+    const rawVariant =
+      await this.prismaService.productVariant.findUniqueOrThrow({
+        where: { id: addProductDto.productVariantId },
+        include: { product: true },
+      });
+    const additionalIngredients = await this.prismaService.ingredient.findMany({
+      where: { id: { in: additionalIngredientIds } },
+    });
+
+    const { product, ...variant } = rawVariant;
+    const itemVariant = getItemVariant(variant, product.type);
+    const unitPrice = calculateUnitPrice(
+      rawVariant.price,
+      additionalIngredients,
+    );
+    const quantity = 1;
+    const id = Date.now();
+
+    const item: TCartItem = {
+      id,
+      quantity,
+      unitPrice,
+      totalPrice: calculateTotalPrice(unitPrice, quantity),
+      variant: itemVariant,
+      product,
+      additionalIngredients,
+      createdAt: new Date(),
+    };
+
     await this.redisService.client.hSet(
-      `${this.CART_REDIS_KEY_PREFIX}${cartToken}`,
-      product.id,
-      JSON.stringify(product),
+      redisKey,
+      String(id),
+      JSON.stringify(item),
     );
   }
 
-  async getCart(cartToken: string): Promise<TGetCartResponse> {
+  async getCart(userPhoneNumber: string): Promise<TGetCartDto | null> {
+    const cart = await this.prismaService.cart.findUnique({
+      where: { ownerPhoneNumber: userPhoneNumber },
+      select: cartSelect,
+    });
+    return toDto(cart);
+  }
+
+  async getGuestCart(cartToken: string): Promise<TGetCartDto> {
     const rawHash = await this.redisService.client.hGetAll(
       `${this.CART_REDIS_KEY_PREFIX}${cartToken}`,
     );
 
-    const products = Object.values(rawHash).flatMap((str) => {
+    const items = Object.values(rawHash).flatMap((str) => {
       const result = CartItemSchema.safeParse(JSON.parse(str));
 
       if (!result.success) {
@@ -58,54 +165,70 @@ class CartService {
       return [result.data];
     });
 
-    const totalPrice = products.reduce(
+    const totalPrice = items.reduce(
       (total, current) => total + current.totalPrice,
       0,
     );
 
-    return { products, totalPrice };
+    return { items, totalPrice };
   }
 
-  async updateItemQuantity(
+  async updateItemQuantityInCart(
+    userPhoneNumber: string,
+    id: number,
+    updateCartItemQuantityDto: TUpdateCartItemQuantityDto,
+  ) {
+    const cart = await this.prismaService.cart.findUniqueOrThrow({
+      where: { ownerPhoneNumber: userPhoneNumber },
+      select: { id: true },
+    });
+
+    await this.prismaService.cartItem.update({
+      where: { id, cartId: cart.id },
+      data: { quantity: updateCartItemQuantityDto.quantity },
+    });
+  }
+
+  async updateItemQuantityInGuestCart(
     cartToken: string,
     id: number,
     updateCartItemQuantityDto: TUpdateCartItemQuantityDto,
   ) {
-    const rawItem = await this.redisService.client.hGet(
-      `${this.CART_REDIS_KEY_PREFIX}${cartToken}`,
-      String(id),
-    );
-    const validationResult = CartItemSchema.safeParse(
-      JSON.parse(rawItem || ''),
-    );
+    const redisKey = `${this.CART_REDIS_KEY_PREFIX}${cartToken}`;
+    const rawItem = await this.redisService.client.hGet(redisKey, String(id));
 
-    if (!validationResult.success) {
-      console.error(
-        'Ошибка валидации позиции корзины: ' + validationResult.error.message,
-      );
+    if (!rawItem) {
+      console.error('Позиция корзины гостя не найдена: ' + id);
       return;
     }
-    const item = validationResult.data;
-    item.amount = updateCartItemQuantityDto.quantity;
-    item.totalPrice = calculateItemTotalPrice(item.price, item.amount);
+
+    const item = JSON.parse(rawItem) as TCartItem;
+    item.quantity = updateCartItemQuantityDto.quantity;
+    item.totalPrice = calculateTotalPrice(item.unitPrice, item.quantity);
 
     await this.redisService.client.hSet(
-      `${this.CART_REDIS_KEY_PREFIX}${cartToken}`,
-      item.id,
+      redisKey,
+      String(item.id),
       JSON.stringify(item),
     );
   }
 
-  async deleteItem(cartToken: string, itemId: number) {
+  async deleteItemFromCart(userPhoneNumber: string, itemId: number) {
+    const cart = await this.prismaService.cart.findUniqueOrThrow({
+      where: { ownerPhoneNumber: userPhoneNumber },
+      select: { id: true },
+    });
+
+    await this.prismaService.cartItem.delete({
+      where: { id: itemId, cartId: cart.id },
+    });
+  }
+
+  async deleteItemFromGuestCart(cartToken: string, itemId: number) {
     await this.redisService.client.hDel(
       `${this.CART_REDIS_KEY_PREFIX}${cartToken}`,
       String(itemId),
     );
-  }
-
-  generateToken() {
-    const uuid = crypto.randomUUID();
-    return uuid;
   }
 }
 
