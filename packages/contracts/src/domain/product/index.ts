@@ -1,7 +1,12 @@
-export type { TProduct, TGetAllProductsResponseDto } from "./dto.ts";
+export type {
+  TProduct,
+  TProductWithVariants,
+  TGetAllProductsResponse,
+} from "./dto.ts";
 export {
   ProductTypeSchema,
   ProductSchema,
+  ProductWithVariantsSchema,
   GetAllProductsResponseSchema,
 } from "./dto.ts";
 export type {

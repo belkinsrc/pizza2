@@ -1,5 +1,6 @@
 import z from "zod";
 import { productType } from "./consts.ts";
+import { ProductVariantSchema } from "../product-variant/dto.ts";
 
 const ProductTypeSchema = z.enum(productType);
 
@@ -13,8 +14,18 @@ const ProductSchema = z.object({
 });
 type TProduct = z.infer<typeof ProductSchema>;
 
-const GetAllProductsResponseSchema = z.array(ProductSchema);
-type TGetAllProductsResponseDto = z.infer<typeof GetAllProductsResponseSchema>;
+const ProductWithVariantsSchema = ProductSchema.extend({
+  productVariants: z.array(ProductVariantSchema),
+});
+type TProductWithVariants = z.infer<typeof ProductWithVariantsSchema>;
 
-export type { TProduct, TGetAllProductsResponseDto };
-export { ProductTypeSchema, ProductSchema, GetAllProductsResponseSchema };
+const GetAllProductsResponseSchema = z.array(ProductWithVariantsSchema);
+type TGetAllProductsResponse = z.infer<typeof GetAllProductsResponseSchema>;
+
+export type { TProduct, TProductWithVariants, TGetAllProductsResponse };
+export {
+  ProductTypeSchema,
+  ProductSchema,
+  ProductWithVariantsSchema,
+  GetAllProductsResponseSchema,
+};
