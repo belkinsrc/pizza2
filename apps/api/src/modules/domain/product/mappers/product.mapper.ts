@@ -1,56 +1,45 @@
 import {
   GetAllProductsResponseSchema,
-  type TGetAllProductsResponseDto,
+  productType,
+  type TGetAllProductsResponse,
 } from '@pizza/contracts/domain/product';
 import type { ProductListItem } from '../product.service';
 
-const toDto = (raw: ProductListItem[]): TGetAllProductsResponseDto => {
-  const dto = raw.map((product) => {
-    const base = {
-      id: product.id,
-      title: product.title,
-      basePrice: product.basePrice,
-      baseImage: product.baseImage,
-      ingredientDescription: product.ingredientDescription,
-    };
+const toDto = (raw: ProductListItem[]): TGetAllProductsResponse => {
+  const dto = raw.map((p) => {
+    const { type, ...product } = p;
+    const productVariantsRaw = product.productVariants;
 
-    switch (product.type) {
-      case 'PIZZA':
-        return {
-          ...base,
-          type: 'PIZZA' as const,
-          variants: product.productVariant.map((variant) => ({
-            id: variant.id,
-            price: variant.price,
-            image: variant.image,
+    const productVariants = productVariantsRaw.map((variant) => {
+      const base = {
+        id: variant.id,
+        image: variant.image,
+        price: variant.price,
+      };
+
+      switch (type) {
+        case productType.PIZZA:
+          return {
+            ...base,
+            type: productType.PIZZA,
             size: variant.size,
             dough: variant.dough,
-          })),
-        };
-      case 'DRINK':
-        return {
-          ...base,
-          type: 'DRINK' as const,
-          variants: product.productVariant.map((variant) => ({
-            id: variant.id,
-            price: variant.price,
-            image: variant.image,
+          };
+        case productType.DRINK:
+          return {
+            ...base,
+            type: productType.DRINK,
             volume: variant.volume,
-          })),
-        };
-      case 'DESSERT':
-        return {
-          ...base,
-          type: 'DESSERT' as const,
-          variants: product.productVariant.map((variant) => ({
-            id: variant.id,
-            price: variant.price,
-            image: variant.image,
-          })),
-        };
-    }
+          };
+        case productType.DESSERT:
+          return {
+            ...base,
+            type: productType.DESSERT,
+          };
+      }
+    });
+    return { ...product, productVariants };
   });
-
   return GetAllProductsResponseSchema.parse(dto);
 };
 

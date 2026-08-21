@@ -1,33 +1,43 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { Prisma } from '../../../../generated/prisma/client';
+import { type TGetAllProductsResponse } from '@pizza/contracts/domain/product';
+import { toDto } from './mappers/product.mapper';
 
-const productListInclude = { productVariant: true } as const;
+const productListSelect = {
+  id: true,
+  title: true,
+  basePrice: true,
+  baseImage: true,
+  ingredientDescription: true,
+  createdAt: true,
+  type: true,
+  productVariants: {
+    select: {
+      id: true,
+      size: true,
+      dough: true,
+      volume: true,
+      image: true,
+      price: true,
+      createdAt: true,
+    },
+  },
+} as const;
 
 type ProductListItem = Prisma.ProductGetPayload<{
-  include: typeof productListInclude;
+  select: typeof productListSelect;
 }>;
 
 @Injectable()
 class ProductService {
   constructor(private prismaService: PrismaService) {}
 
-  async products(params: {
-    skip?: number;
-    take?: number;
-    cursor?: Prisma.ProductWhereUniqueInput;
-    where?: Prisma.ProductWhereInput;
-    orderBy?: Prisma.ProductOrderByWithRelationInput;
-  }): Promise<ProductListItem[]> {
-    const { skip, take, cursor, where, orderBy } = params;
-    return this.prismaService.product.findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-      include: productListInclude,
+  async products(): Promise<TGetAllProductsResponse> {
+    const result = await this.prismaService.product.findMany({
+      select: productListSelect,
     });
+    return toDto(result);
   }
 }
 
