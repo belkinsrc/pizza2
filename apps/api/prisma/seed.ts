@@ -87,7 +87,7 @@ async function main() {
       ingredientDescription: 'Томатный соус, моцарелла, базилик',
       type: 'PIZZA',
       categoryId: pizza.id,
-      productVariant: { create: pizzaVariants(390) },
+      productVariants: { create: pizzaVariants(390) },
     },
   });
 
@@ -99,7 +99,7 @@ async function main() {
       ingredientDescription: 'Томатный соус, моцарелла, пепперони',
       type: 'PIZZA',
       categoryId: pizza.id,
-      productVariant: { create: pizzaVariants(450) },
+      productVariants: { create: pizzaVariants(450) },
     },
   });
 
@@ -111,7 +111,7 @@ async function main() {
       ingredientDescription: 'Моцарелла, пармезан, чеддер, горгонзола',
       type: 'PIZZA',
       categoryId: pizza.id,
-      productVariant: { create: pizzaVariants(520) },
+      productVariants: { create: pizzaVariants(520) },
     },
   });
 
@@ -123,7 +123,7 @@ async function main() {
       ingredientDescription: 'Газированный напиток',
       type: 'DRINK',
       categoryId: drinks.id,
-      productVariant: { create: drinkVariants(100) },
+      productVariants: { create: drinkVariants(100) },
     },
   });
 
@@ -135,7 +135,7 @@ async function main() {
       ingredientDescription: 'Сливочный сыр, печенье, ваниль',
       type: 'DESSERT',
       categoryId: desserts.id,
-      productVariant: {
+      productVariants: {
         create: [
           { price: 220, image: DESSERT_IMAGE },
           { size: 'large', price: 320, image: DESSERT_IMAGE },
