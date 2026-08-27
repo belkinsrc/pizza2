@@ -10,7 +10,6 @@
     "resolveJsonModule": true,
     "incremental": true,
     "isolatedModules": true,
-    "skipLibCheck": true,
-    "exclude": ["node_modules"]
+    "skipLibCheck": true
   }
 }
