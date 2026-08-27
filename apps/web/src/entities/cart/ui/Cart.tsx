@@ -1,4 +1,3 @@
-import { ShoppingCart } from "lucide-react";
 import {
   Button,
   Sheet,
@@ -21,9 +20,20 @@ const Cart = async ({ ChangeItemQuantitySlot, RemoveItemSlot }: ICartProps) => {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button className="gap-2">
-          <ShoppingCart />
-          Корзина
+        <Button
+          variant="outline"
+          size="icon-xl"
+          aria-label="Корзина"
+          className="border-primary bg-surface hover:bg-surface"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/header/cart-icon.svg"
+            alt=""
+            width={16}
+            height={16}
+            className="size-4"
+          />
         </Button>
       </SheetTrigger>
       <SheetContent className="flex w-full max-w-[395px] flex-col gap-0 p-0">
