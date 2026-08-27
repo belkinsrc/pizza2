@@ -22,6 +22,7 @@
 
   --color-border: #ededed;
   --color-border-light: #f6f6f6;
+  --color-destructive: #ef4444;
 
   --container-max-width: 1380px;
   --container-outer-padding: 29px;
@@ -68,6 +69,7 @@
 
   --color-border: var(--color-border);
   --color-border-light: var(--color-border-light);
+  --color-destructive: var(--color-destructive);
 
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
 
