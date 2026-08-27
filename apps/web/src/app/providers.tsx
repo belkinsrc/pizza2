@@ -2,6 +2,7 @@
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { SessionStoreProvider } from "@/entities/session";
 import { getQueryClient } from "./queryClient";
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
@@ -10,6 +11,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <ReactQueryDevtools />
+      {/* <SessionStoreProvider>{children}</SessionStoreProvider> */}
       {children}
     </QueryClientProvider>
   );
