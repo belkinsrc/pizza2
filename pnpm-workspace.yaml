@@ -6,7 +6,8 @@ catalog:
   "zod": "^4.4.3"
 
 allowBuilds:
-  '@prisma/engines': true
+  "@prisma/engines": true
+  core-js-pure: true
   esbuild: true
   prisma: true
   sharp: true
