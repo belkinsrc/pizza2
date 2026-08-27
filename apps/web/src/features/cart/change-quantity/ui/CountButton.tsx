@@ -12,25 +12,25 @@ import { COUNT_BUTTON_SIZE, type TCountButtonSize } from "../model/config";
 
 interface ICountButtonProps {
   productId: number;
-  amount: number;
+  quantity: number;
   size?: TCountButtonSize;
   className?: string;
 }
 
 const CountButton = ({
   productId,
-  amount,
+  quantity,
   size = "sm",
   className,
 }: ICountButtonProps) => {
   const [draft, setDraft] = useState<number | null>(null);
 
-  // Clear optimistic draft once server/query amount catches up (adjust state while rendering)
-  if (draft !== null && draft === amount) {
+  // Clear optimistic draft once server/query quantity catches up (adjust state while rendering)
+  if (draft !== null && draft === quantity) {
     setDraft(null);
   }
 
-  const displayed = draft ?? amount;
+  const displayed = draft ?? quantity;
   const sizeConfig = COUNT_BUTTON_SIZE[size];
 
   const { mutate } = useMutation({
@@ -42,29 +42,32 @@ const CountButton = ({
 
       const previousState = context.client.getQueryData(["cart"]);
 
-      context.client.setQueryData(["cart"], (oldCart: TGetCartDto | undefined) => {
-        if (!oldCart) {
-          return oldCart;
-        }
-
-        const items = oldCart.items.map((item) => {
-          if (item.id !== productId) {
-            return item;
+      context.client.setQueryData(
+        ["cart"],
+        (oldCart: TGetCartDto | undefined) => {
+          if (!oldCart) {
+            return oldCart;
           }
 
-          return {
-            ...item,
-            quantity: variables,
-            totalPrice: item.unitPrice * variables,
-          };
-        });
-        const totalPrice = items.reduce(
-          (sum, item) => sum + item.totalPrice,
-          0,
-        );
+          const items = oldCart.items.map((item) => {
+            if (item.id !== productId) {
+              return item;
+            }
 
-        return { items, totalPrice };
-      });
+            return {
+              ...item,
+              quantity: variables,
+              totalPrice: item.unitPrice * variables,
+            };
+          });
+          const totalPrice = items.reduce(
+            (sum, item) => sum + item.totalPrice,
+            0,
+          );
+
+          return { items, totalPrice };
+        },
+      );
 
       return { previousState };
     },

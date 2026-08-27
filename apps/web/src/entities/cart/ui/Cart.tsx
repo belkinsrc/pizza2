@@ -6,12 +6,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@pizza/ui/components";
-import { IWithAmountProps, IWithProductIdProps } from "../model/types";
+import { IWithQuantityProps, IWithProductIdProps } from "../model/types";
 import { CartBoundary } from "./CartBoundary";
 
 interface ICartProps {
   ChangeItemQuantitySlot: React.ComponentType<
-    IWithProductIdProps & IWithAmountProps
+    IWithProductIdProps & IWithQuantityProps
   >;
   RemoveItemSlot: React.ComponentType<IWithProductIdProps>;
 }

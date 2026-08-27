@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { type TCartItem } from "@pizza/contracts/domain/cart";
 import { getItemDetails } from "../model/getItemDetails";
-import { IWithAmountProps, IWithProductIdProps } from "../model/types";
+import { IWithQuantityProps, IWithProductIdProps } from "../model/types";
 
 interface ICartItemProps {
   item: TCartItem;
   ChangeItemQuantitySlot: React.ComponentType<
-    IWithProductIdProps & IWithAmountProps
+    IWithProductIdProps & IWithQuantityProps
   >;
   RemoveItemSlot: React.ComponentType<IWithProductIdProps>;
 }
@@ -42,7 +42,7 @@ function CartItem({
 
         <div className="flex items-center justify-between gap-2">
           <ChangeItemQuantitySlot
-            amount={item.quantity}
+            quantity={item.quantity}
             productId={item.id}
           />
           <p className="text-body font-bold text-foreground">

@@ -37,7 +37,7 @@ const ProductList = ({ products }: IProductListProps) => {
                   productInCart ? (
                     <CountButton
                       productId={product.id}
-                      amount={productInCart.quantity}
+                      quantity={productInCart.quantity}
                       size="xl"
                     />
                   ) : (

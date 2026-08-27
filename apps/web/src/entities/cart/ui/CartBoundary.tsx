@@ -1,14 +1,14 @@
 "use client";
 
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { IWithAmountProps, IWithProductIdProps } from "../model/types";
+import { IWithQuantityProps, IWithProductIdProps } from "../model/types";
 import { CartContent } from "./CartContent";
 import { getCart } from "../api/request";
 import { CartContentEmpty } from "./CartContentEmpty";
 
 interface ICartBoundaryProps {
   ChangeItemQuantitySlot: React.ComponentType<
-    IWithProductIdProps & IWithAmountProps
+    IWithProductIdProps & IWithQuantityProps
   >;
   RemoveItemSlot: React.ComponentType<IWithProductIdProps>;
 }

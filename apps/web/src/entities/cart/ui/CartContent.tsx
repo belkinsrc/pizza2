@@ -4,12 +4,12 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@pizza/ui/components";
 import { CartItem } from "./CartItem";
 import { type TGetCartDto } from "@pizza/contracts/domain/cart";
-import { IWithAmountProps, IWithProductIdProps } from "../model/types";
+import { IWithQuantityProps, IWithProductIdProps } from "../model/types";
 
 interface ICartContentProps {
   cart: TGetCartDto;
   ChangeItemQuantitySlot: React.ComponentType<
-    IWithProductIdProps & IWithAmountProps
+    IWithProductIdProps & IWithQuantityProps
   >;
   RemoveItemSlot: React.ComponentType<IWithProductIdProps>;
 }

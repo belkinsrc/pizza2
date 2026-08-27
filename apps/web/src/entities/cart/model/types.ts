@@ -2,8 +2,8 @@ interface IWithProductIdProps {
   productId: number;
 }
 
-interface IWithAmountProps {
-  amount: number;
+interface IWithQuantityProps {
+  quantity: number;
 }
 
-export type { IWithProductIdProps, IWithAmountProps };
+export type { IWithProductIdProps, IWithQuantityProps };
