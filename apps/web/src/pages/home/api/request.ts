@@ -1,4 +1,4 @@
-import { TGetAllProductCategoriesResponseDto } from "@pizza/contracts/types/category";
+import { type TGetAllProductCategoriesResponseDto } from "@pizza/contracts/domain/category";
 import { httpClient, isHttpError } from "@/shared/api";
 
 async function getAllCategories() {

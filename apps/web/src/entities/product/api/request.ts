@@ -1,10 +1,10 @@
-import { TGetAllProductsResponseDto } from "@pizza/contracts/types/product";
+import { type TGetAllProductsResponse } from "@pizza/contracts/domain/product";
 import { httpClient, isHttpError } from "@/shared/api";
 
 async function getAllProducts() {
   try {
     const products =
-      await httpClient.get<TGetAllProductsResponseDto>("/products");
+      await httpClient.get<TGetAllProductsResponse>("/products");
     return products;
   } catch (error: unknown) {
     if (isHttpError(error)) {

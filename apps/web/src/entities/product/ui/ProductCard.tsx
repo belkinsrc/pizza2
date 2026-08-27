@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 
 interface TProductCardProps {
   title: string;
-  ingredients: string[];
+  description: string;
   price: number;
   imageUrl: string;
   imageAlt?: string;
@@ -12,7 +12,7 @@ interface TProductCardProps {
 
 function ProductCard({
   title,
-  ingredients,
+  description,
   price,
   imageUrl,
   imageAlt,
@@ -35,7 +35,7 @@ function ProductCard({
       </h3>
 
       <p className="mt-3 line-clamp-2 text-description leading-description text-foreground-muted">
-        {ingredients.join(", ")}
+        {description}
       </p>
 
       <div className="mt-4 flex items-center justify-between gap-2">

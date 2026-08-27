@@ -3,11 +3,11 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@pizza/ui/components";
 import { CartItem } from "./CartItem";
-import { TGetCartResponse } from "@pizza/contracts/types/cart";
+import { type TGetCartDto } from "@pizza/contracts/domain/cart";
 import { IWithAmountProps, IWithProductIdProps } from "../model/types";
 
 interface ICartContentProps {
-  cart: TGetCartResponse;
+  cart: TGetCartDto;
   ChangeItemQuantitySlot: React.ComponentType<
     IWithProductIdProps & IWithAmountProps
   >;
@@ -23,15 +23,15 @@ const CartContent = ({
     <div className="flex h-full flex-1 flex-col bg-[#F4F1EE]">
       <div className="bg-surface px-6 py-5">
         <p className="text-section-title font-bold text-foreground">
-          В корзине {cart.products.length} товара
+          В корзине {cart.items.length} товара
         </p>
       </div>
 
       <ul className="flex flex-1 flex-col gap-2 overflow-y-auto py-3">
-        {cart.products.map((product) => (
-          <li key={product.id}>
+        {cart.items.map((item) => (
+          <li key={item.id}>
             <CartItem
-              product={product}
+              item={item}
               ChangeItemQuantitySlot={ChangeItemQuantitySlot}
               RemoveItemSlot={RemoveItemSlot}
             />

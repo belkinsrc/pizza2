@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { TCartItem } from "@pizza/contracts/types/cart";
+import { type TCartItem } from "@pizza/contracts/domain/cart";
+import { getItemDetails } from "../model/getItemDetails";
 import { IWithAmountProps, IWithProductIdProps } from "../model/types";
 
 interface ICartItemProps {
-  product: TCartItem;
+  item: TCartItem;
   ChangeItemQuantitySlot: React.ComponentType<
     IWithProductIdProps & IWithAmountProps
   >;
@@ -13,15 +14,17 @@ interface ICartItemProps {
 }
 
 function CartItem({
-  product,
+  item,
   ChangeItemQuantitySlot,
   RemoveItemSlot,
 }: ICartItemProps) {
+  const imageSrc = item.variant.image ?? item.product.baseImage;
+
   return (
     <div className="group relative flex gap-5 bg-surface px-5 py-4">
       <Image
-        src={product.image}
-        alt="Чизбургер-пицца"
+        src={imageSrc}
+        alt={item.product.title}
         width={65}
         height={65}
         className="size-[65px] shrink-0 rounded-full object-cover"
@@ -29,24 +32,26 @@ function CartItem({
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-col gap-0.5">
-          <p className="text-body font-bold text-foreground">{product.title}</p>
+          <p className="text-body font-bold text-foreground">
+            {item.product.title}
+          </p>
           <p className="text-description leading-description text-foreground-muted">
-            {product.ingredients.join(", ")}
+            {getItemDetails(item)}
           </p>
         </div>
 
         <div className="flex items-center justify-between gap-2">
           <ChangeItemQuantitySlot
-            amount={product.amount}
-            productId={product.id}
+            amount={item.quantity}
+            productId={item.id}
           />
           <p className="text-body font-bold text-foreground">
-            {product.totalPrice} ₽
+            {item.totalPrice} ₽
           </p>
         </div>
       </div>
 
-      <RemoveItemSlot productId={product.id} />
+      <RemoveItemSlot productId={item.id} />
     </div>
   );
 }

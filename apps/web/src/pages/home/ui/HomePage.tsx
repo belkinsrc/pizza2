@@ -1,45 +1,37 @@
+import { Suspense } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@pizza/ui/components";
-import { getAllProducts } from "@/entities/product";
-import { Cart } from "@/entities/cart";
-import { getAllCategories } from "../api/request";
-import { CountButton } from "@/features/cart/change-quantity";
-import { RemoveCartItemButton } from "./RemoveCartItemButton";
-import { ProductList } from "./ProductList";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { cookies } from "next/headers";
 import { getQueryClient } from "@/app";
 import { getCart } from "@/entities/cart/api/request";
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getAllProducts } from "@/entities/product";
+import { getAllCategories } from "../api/request";
+import { ProductList } from "./ProductList";
+import { COOKIES } from "@pizza/contracts/cookies";
 
-export default async function Home() {
+const HomePage = async () => {
   const [categories, products] = await Promise.all([
     getAllCategories(),
     getAllProducts(),
   ]);
 
   const cookieStore = await cookies();
-  const cartToken = cookieStore.get("CART_TOKEN")?.value;
+  const guestToken = cookieStore.get(COOKIES.guestToken)?.value;
 
   const queryClient = getQueryClient();
 
   await queryClient.prefetchQuery({
     queryKey: ["cart"],
     queryFn: async () =>
-      getCart({ headers: { Cookie: `CART_TOKEN=${cartToken}` } }),
+      getCart({ headers: { Cookie: `${COOKIES.guestToken}=${guestToken}` } }),
   });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <main>
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-page-title font-extrabold text-foreground">
-            Все пиццы
-          </h1>
-
-          <Cart
-            ChangeItemQuantitySlot={CountButton}
-            RemoveItemSlot={RemoveCartItemButton}
-          />
-        </div>
+      <main className="mt-8">
+        <h1 className="text-page-title font-extrabold text-foreground">
+          Все пиццы
+        </h1>
 
         {categories && categories.length > 0 && (
           <Tabs defaultValue="all" className="mt-8">
@@ -57,8 +49,12 @@ export default async function Home() {
           </Tabs>
         )}
 
-        <ProductList products={products} />
+        <Suspense>
+          <ProductList products={products} />
+        </Suspense>
       </main>
     </HydrationBoundary>
   );
-}
+};
+
+export { HomePage };

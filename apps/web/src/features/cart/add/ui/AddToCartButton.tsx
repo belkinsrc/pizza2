@@ -4,14 +4,18 @@ import { Button } from "@pizza/ui/components";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { addProductToCart } from "../api/request";
-import { TAddProductToCartDto } from "@pizza/contracts/types/cart";
+import { type TAddProductToCartDto } from "@pizza/contracts/domain/cart";
+import { type TProductWithVariants } from "@pizza/contracts/domain/product";
+import { useProductSelection } from "@/entities/product";
 
 interface IAddToCartButtonProps {
-  productId: number;
+  product: TProductWithVariants;
 }
 
-const AddToCartButton = ({ productId }: IAddToCartButtonProps) => {
+const AddToCartButton = ({ product }: IAddToCartButtonProps) => {
   const queryClient = useQueryClient();
+  const { productVariantId, additionalIngredientIds } =
+    useProductSelection(product);
 
   const { mutate, isPending } = useMutation({
     mutationFn: (dto: TAddProductToCartDto) => addProductToCart(dto),
@@ -26,14 +30,7 @@ const AddToCartButton = ({ productId }: IAddToCartButtonProps) => {
       size="xl"
       className="bg-surface-accent-light text-primary hover:bg-surface-accent hover:text-primary"
       disabled={isPending}
-      onClick={() =>
-        mutate({
-          id: productId,
-          size: "medium",
-          dough: "classic",
-          ingredients: ["tomato-sauce", "mozzarella", "basil"],
-        })
-      }
+      onClick={() => mutate({ productVariantId, additionalIngredientIds })}
     >
       {isPending ? (
         <Loader2 className="size-4 animate-spin" strokeWidth={3} />

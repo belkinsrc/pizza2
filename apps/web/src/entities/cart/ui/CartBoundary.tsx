@@ -24,7 +24,7 @@ const CartBoundary = ({
 
   return (
     <>
-      {cart.products.length > 0 ? (
+      {cart.items.length > 0 ? (
         <CartContent
           cart={cart}
           ChangeItemQuantitySlot={ChangeItemQuantitySlot}

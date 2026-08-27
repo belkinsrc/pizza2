@@ -1,14 +1,14 @@
 import { httpClient, isHttpError, TRequestOptions } from "@/shared/api";
-import { TGetCartResponse } from "@pizza/contracts/types/cart";
+import { type TGetCartDto } from "@pizza/contracts/domain/cart";
 
 async function getCart(options?: TRequestOptions) {
   try {
-    const cart = await httpClient.get<TGetCartResponse>("/cart/items", options);
+    const cart = await httpClient.get<TGetCartDto>("/cart/items", options);
     return cart;
   } catch (error: unknown) {
     if (isHttpError(error)) {
       console.error("Произошла ошибка при получении корзины: " + error);
-      return { products: [], totalPrice: 0 };
+      return { items: [], totalPrice: 0 };
     }
     // TODO: Обработать uncaught ошибки (error.tsx)
     throw error;

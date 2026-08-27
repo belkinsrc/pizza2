@@ -2,13 +2,13 @@
 
 import { getCart } from "@/entities/cart/api/request";
 import { AddToCartButton } from "@/features/cart/add";
-import { TProduct } from "@pizza/contracts/types/product";
+import { type TProductWithVariants } from "@pizza/contracts/domain/product";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/entities/product";
 import { CountButton } from "@/features/cart/change-quantity";
 
 interface IProductListProps {
-  products: TProduct[];
+  products: TProductWithVariants[];
 }
 
 const ProductList = ({ products }: IProductListProps) => {
@@ -22,26 +22,26 @@ const ProductList = ({ products }: IProductListProps) => {
       {!products || products.length === 0
         ? "Товары отсутствуют"
         : products.map((product) => {
-            const productInCart = cart.products.find(
-              (p) => p.id === product.id,
+            const productInCart = cart.items.find(
+              (item) => item.product.id === product.id,
             );
 
             return (
               <ProductCard
                 key={product.id}
                 title={product.title}
-                ingredients={product.ingredients}
-                price={product.price}
-                imageUrl={product.image}
+                description={product.ingredientDescription}
+                price={product.basePrice}
+                imageUrl={product.baseImage}
                 actionSlot={
                   productInCart ? (
                     <CountButton
                       productId={product.id}
-                      amount={productInCart?.amount ?? 1}
+                      amount={productInCart.quantity}
                       size="xl"
                     />
                   ) : (
-                    <AddToCartButton productId={product.id} />
+                    <AddToCartButton product={product} />
                   )
                 }
               />

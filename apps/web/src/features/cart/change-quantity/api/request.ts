@@ -1,4 +1,4 @@
-import { TUpdateCartItemQuantityDto } from "@pizza/contracts/types/cart";
+import { type TUpdateCartItemQuantityDto } from "@pizza/contracts/domain/cart";
 import { httpClient, isHttpError } from "@/shared/api";
 
 async function updateCartItemQuantity(

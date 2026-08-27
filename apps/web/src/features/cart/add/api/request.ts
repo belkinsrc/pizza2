@@ -1,4 +1,4 @@
-import { TAddProductToCartDto } from "@pizza/contracts/types/cart";
+import { type TAddProductToCartDto } from "@pizza/contracts/domain/cart";
 import { httpClient, isHttpError } from "@/shared/api";
 
 async function addProductToCart(product: TAddProductToCartDto) {

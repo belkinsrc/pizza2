@@ -4,9 +4,9 @@ import { Button } from "@pizza/ui/components";
 import { useMutation } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { updateCartItemQuantity } from "../api/request";
-import { TGetCartResponse } from "@pizza/contracts/types/cart";
+import { type TGetCartDto } from "@pizza/contracts/domain/cart";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "@pizza/ui/lib/utils";
 import { COUNT_BUTTON_SIZE, type TCountButtonSize } from "../model/config";
 
@@ -24,6 +24,12 @@ const CountButton = ({
   className,
 }: ICountButtonProps) => {
   const [draft, setDraft] = useState<number | null>(null);
+
+  // Clear optimistic draft once server/query amount catches up (adjust state while rendering)
+  if (draft !== null && draft === amount) {
+    setDraft(null);
+  }
+
   const displayed = draft ?? amount;
   const sizeConfig = COUNT_BUTTON_SIZE[size];
 
@@ -36,14 +42,28 @@ const CountButton = ({
 
       const previousState = context.client.getQueryData(["cart"]);
 
-      context.client.setQueryData(["cart"], (oldCart: TGetCartResponse) => {
-        const products = oldCart.products.map((product) => {
-          if (product.id === productId) {
-            return { ...product, amount: variables };
+      context.client.setQueryData(["cart"], (oldCart: TGetCartDto | undefined) => {
+        if (!oldCart) {
+          return oldCart;
+        }
+
+        const items = oldCart.items.map((item) => {
+          if (item.id !== productId) {
+            return item;
           }
-          return product;
+
+          return {
+            ...item,
+            quantity: variables,
+            totalPrice: item.unitPrice * variables,
+          };
         });
-        return { products };
+        const totalPrice = items.reduce(
+          (sum, item) => sum + item.totalPrice,
+          0,
+        );
+
+        return { items, totalPrice };
       });
 
       return { previousState };
@@ -65,12 +85,6 @@ const CountButton = ({
     wait: 500,
     onUnmount: (d) => d.flush(),
   });
-
-  useEffect(() => {
-    if (draft !== null && draft === amount) {
-      setDraft(null);
-    }
-  }, [amount, draft]);
 
   const handleChange = (next: number) => {
     const quantity = Math.max(1, next);
