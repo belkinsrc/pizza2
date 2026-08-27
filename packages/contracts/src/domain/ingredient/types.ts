@@ -5,7 +5,7 @@ const IngredientSchema = z.object({
   name: z.string(),
   price: z.number(),
   image: z.string(),
-  createdAt: z.date(),
+  createdAt: z.coerce.date(),
 });
 type TIngredient = z.infer<typeof IngredientSchema>;
 

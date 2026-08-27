@@ -11,7 +11,7 @@ const CartItemSchema = z.object({
   variant: ProductVariantSchema,
   product: ProductSchema,
   additionalIngredients: z.array(IngredientSchema),
-  createdAt: z.date(),
+  createdAt: z.coerce.date(),
 });
 type TCartItem = z.infer<typeof CartItemSchema>;
 

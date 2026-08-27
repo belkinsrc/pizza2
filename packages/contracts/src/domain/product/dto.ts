@@ -10,7 +10,7 @@ const ProductSchema = z.object({
   basePrice: z.number().int(),
   baseImage: z.string(),
   ingredientDescription: z.string(),
-  createdAt: z.date(),
+  createdAt: z.coerce.date(),
 });
 type TProduct = z.infer<typeof ProductSchema>;
 
