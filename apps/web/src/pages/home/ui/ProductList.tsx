@@ -36,7 +36,7 @@ const ProductList = ({ products }: IProductListProps) => {
                 actionSlot={
                   productInCart ? (
                     <CountButton
-                      productId={product.id}
+                      productId={productInCart.id}
                       quantity={productInCart.quantity}
                       size="xl"
                     />

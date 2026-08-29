@@ -1,14 +1,15 @@
 "use client";
 
 import { Button } from "@pizza/ui/components";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { updateCartItemQuantity } from "../api/request";
 import { type TGetCartDto } from "@pizza/contracts/domain/cart";
 import { useDebouncedCallback } from "@tanstack/react-pacer";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@pizza/ui/lib/utils";
 import { COUNT_BUTTON_SIZE, type TCountButtonSize } from "../model/config";
+import { patchCartItemQuantity } from "../model/patchCartItemQuantity";
 
 interface ICountButtonProps {
   productId: number;
@@ -23,9 +24,10 @@ const CountButton = ({
   size = "sm",
   className,
 }: ICountButtonProps) => {
+  const queryClient = useQueryClient();
   const [draft, setDraft] = useState<number | null>(null);
+  const previousCartRef = useRef<TGetCartDto | undefined>(undefined);
 
-  // Clear optimistic draft once server/query quantity catches up (adjust state while rendering)
   if (draft !== null && draft === quantity) {
     setDraft(null);
   }
@@ -37,48 +39,19 @@ const CountButton = ({
     mutationKey: ["cart", "quantity", productId],
     mutationFn: (quantity: number) =>
       updateCartItemQuantity(productId, { quantity }),
-    onMutate: async (variables: number, context) => {
+    onMutate: async (_, context) => {
       await context.client.cancelQueries({ queryKey: ["cart"] });
-
-      const previousState = context.client.getQueryData(["cart"]);
-
-      context.client.setQueryData(
-        ["cart"],
-        (oldCart: TGetCartDto | undefined) => {
-          if (!oldCart) {
-            return oldCart;
-          }
-
-          const items = oldCart.items.map((item) => {
-            if (item.id !== productId) {
-              return item;
-            }
-
-            return {
-              ...item,
-              quantity: variables,
-              totalPrice: item.unitPrice * variables,
-            };
-          });
-          const totalPrice = items.reduce(
-            (sum, item) => sum + item.totalPrice,
-            0,
-          );
-
-          return { items, totalPrice };
-        },
-      );
-
-      return { previousState };
     },
-    onError: (_, __, onMutateResult, context) => {
-      context.client.setQueryData(["cart"], onMutateResult?.previousState);
+    onError: (_, __, ___, context) => {
+      context.client.setQueryData(["cart"], previousCartRef.current);
+      previousCartRef.current = undefined;
       setDraft(null);
     },
     onSettled: (_, __, ___, ____, context) => {
       if (
         context.client.isMutating({ mutationKey: ["cart", "quantity"] }) === 1
       ) {
+        previousCartRef.current = undefined;
         context.client.invalidateQueries({ queryKey: ["cart"] });
       }
     },
@@ -90,9 +63,23 @@ const CountButton = ({
   });
 
   const handleChange = (next: number) => {
-    const quantity = Math.max(1, next);
-    setDraft(quantity);
-    debouncedMutate(quantity);
+    const nextQuantity = Math.max(1, next);
+    setDraft(nextQuantity);
+
+    if (previousCartRef.current === undefined) {
+      previousCartRef.current = queryClient.getQueryData(["cart"]);
+    }
+
+    void queryClient.cancelQueries({ queryKey: ["cart"] });
+    queryClient.setQueryData(["cart"], (oldCart: TGetCartDto | undefined) => {
+      if (!oldCart) {
+        return oldCart;
+      }
+
+      return patchCartItemQuantity(oldCart, productId, nextQuantity);
+    });
+
+    debouncedMutate(nextQuantity);
   };
 
   return (
