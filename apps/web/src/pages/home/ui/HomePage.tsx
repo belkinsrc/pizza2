@@ -1,13 +1,12 @@
 import { Suspense } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@pizza/ui/components";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { cookies } from "next/headers";
 import { getQueryClient } from "@/app";
 import { getCart } from "@/entities/cart/api/request";
 import { getAllProducts } from "@/entities/product";
+import { getCookieHeader } from "@/shared/lib";
 import { getAllCategories } from "../api/request";
 import { ProductList } from "./ProductList";
-import { COOKIES } from "@pizza/contracts/cookies";
 
 const HomePage = async () => {
   const [categories, products] = await Promise.all([
@@ -15,15 +14,11 @@ const HomePage = async () => {
     getAllProducts(),
   ]);
 
-  const cookieStore = await cookies();
-  const guestToken = cookieStore.get(COOKIES.guestToken)?.value;
-
   const queryClient = getQueryClient();
 
   await queryClient.prefetchQuery({
     queryKey: ["cart"],
-    queryFn: async () =>
-      getCart({ headers: { Cookie: `${COOKIES.guestToken}=${guestToken}` } }),
+    queryFn: async () => getCart({ headers: await getCookieHeader() }),
   });
 
   return (
