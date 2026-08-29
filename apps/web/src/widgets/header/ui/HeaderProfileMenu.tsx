@@ -20,7 +20,7 @@ const HeaderProfileMenu = () => {
   const { mutate: logoutMutate } = useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      queryClient.setQueryData(["session"], false);
+      queryClient.clear();
     },
   });
 

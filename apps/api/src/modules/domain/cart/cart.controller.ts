@@ -14,6 +14,7 @@ import {
 import type { Response, Request } from 'express';
 import type {
   TAddProductToCartDto,
+  TGetCartDto,
   TUpdateCartItemQuantityDto,
 } from '@pizza/contracts/domain/cart';
 import { CartService } from './cart.service';
@@ -29,7 +30,7 @@ class CartController {
   ) {}
 
   @Get()
-  async get(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  async get(@Req() req: Request): Promise<TGetCartDto> {
     const authorizedToken = req.signedCookies[COOKIES.sessionToken] as
       | TCookies
       | undefined;
@@ -39,16 +40,20 @@ class CartController {
 
     if (authorizedToken) {
       const session = await this.sessionService.getSession(authorizedToken);
-      if (!session) {
-        res.status(HttpStatus.UNAUTHORIZED);
-        return;
+      if (session) {
+        const userPhoneNumber = session.userId;
+        return (
+          (await this.cartService.getCart(userPhoneNumber)) ?? {
+            items: [],
+            totalPrice: 0,
+          }
+        );
       }
-      const userPhoneNumber = session.userId;
-      return await this.cartService.getCart(userPhoneNumber);
-    } else if (guestToken) {
+    }
+    if (guestToken) {
       return await this.cartService.getGuestCart(guestToken);
     }
-    return { products: [], totalPrice: 0 };
+    return { items: [], totalPrice: 0 };
   }
 
   @Post()
