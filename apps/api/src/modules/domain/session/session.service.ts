@@ -4,7 +4,12 @@ import { RedisService } from '../../common/redis/redis.service';
 import { UserService } from '../user/user.service';
 import { SessionSchema, TSession } from '../../../common/model';
 import { TCookies } from '@pizza/contracts/cookies';
-import { TVerification } from './model/types';
+import {
+  TVerification,
+  TVerifyCodeResult,
+  VerificationSchema,
+} from './model/types';
+import { VERIFICATION_ATTEMPT_LIMIT } from './model/consts';
 
 @Injectable()
 class SessionService {
@@ -14,6 +19,56 @@ class SessionService {
     private redisService: RedisService,
     private userService: UserService,
   ) {}
+
+  async verifyCode(
+    verificationToken: TCookies,
+    code: string,
+  ): Promise<TVerifyCodeResult> {
+    const verificationKey = `${this.SESSION_REDIS_KEY_PREFIX}${verificationToken}`;
+
+    const verificationRaw =
+      await this.redisService.client.json.get(verificationKey);
+
+    const verificationResult = VerificationSchema.safeParse(verificationRaw);
+
+    if (!verificationResult.success) {
+      console.error(
+        'Ошибка валидации данных верификации: ' +
+          verificationResult.error.message,
+      );
+      return {
+        isVerified: false,
+        isError: true,
+        error: verificationResult.error.message,
+        data: null,
+      };
+    }
+    const verification = verificationResult.data;
+
+    if (
+      !verification.isVerified &&
+      verification.attemptCount < VERIFICATION_ATTEMPT_LIMIT
+    ) {
+      if (code === verification.verificationCode) {
+        verification.isVerified = true;
+        return {
+          isVerified: true,
+          isError: false,
+          error: null,
+          data: {
+            phoneNumber: verification.phoneNumber,
+          },
+        };
+      }
+    }
+
+    return {
+      isVerified: false,
+      isError: false,
+      error: null,
+      data: null,
+    };
+  }
 
   async createVerification(phoneNumber: string) {
     const verificationCode = Math.floor(1000 + Math.random() * 9000).toString();
@@ -31,6 +86,7 @@ class SessionService {
     const verificationKey = `${this.SESSION_REDIS_KEY_PREFIX}${verificationToken}`;
 
     await this.redisService.client.json.set(verificationKey, '$', verification);
+    await this.redisService.client.expire(verificationKey, 60);
     return verificationToken;
   }
 

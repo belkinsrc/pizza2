@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpStatus,
   Post,
   Req,
@@ -49,14 +50,17 @@ class SessionController {
   }
 
   @Post('verification/request-code')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async requestCode(
     @Body() body: { phone: string },
     @Res({ passthrough: true }) response: Response,
   ) {
     const phoneNumber = parsePhoneNumber(body.phone, 'RU');
     if (phoneNumber) {
-      const token = await this.sessionService.createSession(phoneNumber.number);
-      response.cookie(COOKIES.sessionToken, token, {
+      const verificationToken = await this.sessionService.createVerification(
+        phoneNumber.number,
+      );
+      response.cookie(COOKIES.verificationToken, verificationToken, {
         httpOnly: true,
         secure: true,
         signed: true,
@@ -65,6 +69,43 @@ class SessionController {
       return;
     }
     response.status(HttpStatus.BAD_REQUEST);
+  }
+
+  @Post('verification/verify-code')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async verifyCode(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: { code: string },
+  ) {
+    const verificationToken = req.signedCookies[COOKIES.verificationToken] as
+      | TCookies
+      | undefined;
+
+    if (!verificationToken) {
+      res.status(HttpStatus.BAD_REQUEST);
+      return;
+    }
+
+    const code = body.code;
+    const result = await this.sessionService.verifyCode(
+      verificationToken,
+      code,
+    );
+
+    if (result.isVerified) {
+      const phoneNumber = result.data.phoneNumber;
+      const sessionToken = await this.sessionService.createSession(phoneNumber);
+
+      res.cookie(COOKIES.sessionToken, sessionToken, {
+        httpOnly: true,
+        secure: true,
+        signed: true,
+        sameSite: 'lax',
+      });
+      return;
+    }
+    res.status(HttpStatus.BAD_REQUEST);
   }
 }
 

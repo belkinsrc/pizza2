@@ -11,5 +11,24 @@ const VerificationSchema = z.object({
 
 type TVerification = z.infer<typeof VerificationSchema>;
 
-export { VerificationSchema };
-export type { TVerification };
+const VerifyCodeResultSchema = z.discriminatedUnion('isVerified', [
+  z.object({
+    isVerified: z.literal(true),
+    isError: z.literal(false),
+    error: z.null(),
+    data: z.object({
+      phoneNumber: z.string(),
+    }),
+  }),
+  z.object({
+    isVerified: z.literal(false),
+    isError: z.boolean(),
+    error: z.string().nullable(),
+    data: z.null(),
+  }),
+]);
+
+type TVerifyCodeResult = z.infer<typeof VerifyCodeResultSchema>;
+
+export { VerificationSchema, VerifyCodeResultSchema };
+export type { TVerification, TVerifyCodeResult };

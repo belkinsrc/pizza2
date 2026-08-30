@@ -40,7 +40,7 @@ const AuthByPhone = () => {
   const { mutate } = useMutation({
     mutationFn: (phoneNumber: string) => requestCode(phoneNumber),
     onSuccess: () => {
-      queryClient.clear();
+      queryClient.invalidateQueries();
       setOpen(false);
     },
     onSettled: () => {
