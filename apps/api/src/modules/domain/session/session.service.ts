@@ -3,6 +3,8 @@ import { generateToken } from '../../../common/utils/generate-token';
 import { RedisService } from '../../common/redis/redis.service';
 import { UserService } from '../user/user.service';
 import { SessionSchema, TSession } from '../../../common/model';
+import { TCookies } from '@pizza/contracts/cookies';
+import { TVerification } from './model/types';
 
 @Injectable()
 class SessionService {
@@ -12,6 +14,25 @@ class SessionService {
     private redisService: RedisService,
     private userService: UserService,
   ) {}
+
+  async createVerification(phoneNumber: string) {
+    const verificationCode = Math.floor(1000 + Math.random() * 9000).toString();
+    console.log(verificationCode);
+
+    const verification: TVerification = {
+      verificationCode,
+      phoneNumber,
+      attemptCount: 0,
+      resendCount: 0,
+      resendCooldownSeconds: 30,
+      isVerified: false,
+    };
+    const verificationToken = generateToken();
+    const verificationKey = `${this.SESSION_REDIS_KEY_PREFIX}${verificationToken}`;
+
+    await this.redisService.client.json.set(verificationKey, '$', verification);
+    return verificationToken;
+  }
 
   async createSession(phoneNumber: string) {
     const hasUser = await this.userService.hasUser(phoneNumber);
@@ -30,7 +51,7 @@ class SessionService {
     return token;
   }
 
-  async getSession(token: string): Promise<TSession | null> {
+  async getSession(token: TCookies): Promise<TSession | null> {
     const sessionKey = `${this.SESSION_REDIS_KEY_PREFIX}${token}`;
     const session = await this.redisService.client.hGetAll(sessionKey);
 
