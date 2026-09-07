@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PHONE_PATTERN } from "./consts";
+import { CODE_LENGTH, PHONE_PATTERN } from "./consts";
 
 const AuthByPhoneSchema = z.object({
   phoneNumber: z
@@ -8,6 +8,19 @@ const AuthByPhoneSchema = z.object({
     .regex(PHONE_PATTERN, "Введите номер полностью"),
 });
 
-type TAuthByPhoneFormValues = z.infer<typeof AuthByPhoneSchema>;
+const VerifyCodeSchema = z.object({
+  code: z
+    .string()
+    .min(1, "Введите код")
+    .regex(new RegExp(`^\\d{${CODE_LENGTH}}$`), "Введите код полностью"),
+});
 
-export { AuthByPhoneSchema, type TAuthByPhoneFormValues };
+type TAuthByPhoneFormValues = z.infer<typeof AuthByPhoneSchema>;
+type TVerifyCodeFormValues = z.infer<typeof VerifyCodeSchema>;
+
+export {
+  AuthByPhoneSchema,
+  VerifyCodeSchema,
+  type TAuthByPhoneFormValues,
+  type TVerifyCodeFormValues,
+};
