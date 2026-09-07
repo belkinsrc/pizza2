@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
   Post,
   Req,
@@ -108,8 +109,7 @@ class SessionController {
     }
 
     if (result.isError) {
-      res.status(result.error.statusCode);
-      res.statusMessage = result.error.message;
+      throw new HttpException(result.error.message, result.error.statusCode);
     }
   }
 }
