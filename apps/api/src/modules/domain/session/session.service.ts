@@ -39,7 +39,10 @@ class SessionService {
       return {
         isVerified: false,
         isError: true,
-        error: verificationResult.error.message,
+        error: {
+          statusCode: 400,
+          message: verificationResult.error.message,
+        },
         data: null,
       };
     }
@@ -59,7 +62,38 @@ class SessionService {
             phoneNumber: verification.phoneNumber,
           },
         };
+      } else {
+        verification.attemptCount++;
+
+        await this.redisService.client.json.set(
+          verificationKey,
+          '$',
+          verification,
+        );
+
+        return {
+          isVerified: false,
+          isError: true,
+          error: {
+            statusCode: 400,
+            message: 'Неверный код подтверждения.',
+          },
+          data: null,
+        };
       }
+    }
+
+    if (verification.attemptCount >= VERIFICATION_ATTEMPT_LIMIT) {
+      return {
+        isVerified: false,
+        isError: true,
+        error: {
+          statusCode: 429,
+          message:
+            'Превышено количество попыток ввода кода. Повторите попытку позже.',
+        },
+        data: null,
+      };
     }
 
     return {

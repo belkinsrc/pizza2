@@ -106,7 +106,11 @@ class SessionController {
       });
       return;
     }
-    res.status(HttpStatus.BAD_REQUEST);
+
+    if (result.isError) {
+      res.status(result.error.statusCode);
+      res.statusMessage = result.error.message;
+    }
   }
 }
 

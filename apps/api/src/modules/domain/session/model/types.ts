@@ -11,7 +11,12 @@ const VerificationSchema = z.object({
 
 type TVerification = z.infer<typeof VerificationSchema>;
 
-const VerifyCodeResultSchema = z.discriminatedUnion('isVerified', [
+const VerifyCodeErrorSchema = z.object({
+  statusCode: z.number(),
+  message: z.string(),
+});
+
+const VerifyCodeResultSchema = z.union([
   z.object({
     isVerified: z.literal(true),
     isError: z.literal(false),
@@ -22,8 +27,14 @@ const VerifyCodeResultSchema = z.discriminatedUnion('isVerified', [
   }),
   z.object({
     isVerified: z.literal(false),
-    isError: z.boolean(),
-    error: z.string().nullable(),
+    isError: z.literal(false),
+    error: z.null(),
+    data: z.null(),
+  }),
+  z.object({
+    isVerified: z.literal(false),
+    isError: z.literal(true),
+    error: VerifyCodeErrorSchema,
     data: z.null(),
   }),
 ]);
