@@ -12,20 +12,17 @@ import {
   FieldError,
   FieldGroup,
 } from "@pizza/ui/components";
-import { cn } from "@pizza/ui/lib/utils";
-import { RESEND_COOLDOWN_SECONDS } from "@pizza/contracts/cookies";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { requestCode, verifyCode } from "../api/request";
+import { verifyCode } from "../api/request";
 import { CODE_LENGTH } from "../model/consts";
-import { getResendButtonLabel } from "../model/getResendButtonLabel";
 import {
   VerifyCodeSchema,
   type TVerifyCodeFormValues,
 } from "../model/schema";
-import { useResendTimer } from "../model/useResendTimer";
 import { CodeInput } from "./CodeInput";
+import { ResendButton } from "./ResendButton";
 
 interface IVerifyCodeProps {
   open: boolean;
@@ -43,10 +40,6 @@ const VerifyCode = ({ open, onOpenChange, phoneNumber }: IVerifyCodeProps) => {
 
   const queryClient = useQueryClient();
   const submittedCodeRef = useRef<string | null>(null);
-  const { remaining, isCoolingDown, restart } = useResendTimer(
-    RESEND_COOLDOWN_SECONDS,
-    open,
-  );
 
   const { mutate, isPending } = useMutation({
     mutationFn: (code: string) => verifyCode(code),
@@ -59,15 +52,6 @@ const VerifyCode = ({ open, onOpenChange, phoneNumber }: IVerifyCodeProps) => {
     onError: () => {
       submittedCodeRef.current = null;
       form.setError("code", { message: "Неверный код подтверждения" });
-    },
-  });
-
-  const { mutate: resend, isPending: isResendPending } = useMutation({
-    mutationFn: () => requestCode(phoneNumber),
-    onSuccess: () => {
-      submittedCodeRef.current = null;
-      form.reset();
-      restart();
     },
   });
 
@@ -160,18 +144,13 @@ const VerifyCode = ({ open, onOpenChange, phoneNumber }: IVerifyCodeProps) => {
               Подтвердить код
             </Button>
 
-            <Button
-              type="button"
-              className={cn(
-                "h-[55px] w-full rounded-[18px] text-body font-bold",
-                isCoolingDown &&
-                  "disabled:bg-[#f4f4f4] disabled:text-foreground-muted disabled:opacity-100",
-              )}
-              disabled={isCoolingDown || isResendPending || isPending}
-              onClick={() => resend()}
-            >
-              {getResendButtonLabel(remaining)}
-            </Button>
+            <ResendButton
+              phoneNumber={phoneNumber}
+              form={form}
+              open={open}
+              isPending={isPending}
+              submittedCodeRef={submittedCodeRef}
+            />
           </FieldGroup>
         </form>
       </DialogContent>
