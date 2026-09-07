@@ -24,7 +24,7 @@ import {
 } from "../model/schema";
 import { useState } from "react";
 
-const AuthByPhone = () => {
+const RequestCode = () => {
   const form = useForm<TAuthByPhoneFormValues>({
     resolver: zodResolver(AuthByPhoneSchema),
     defaultValues: {
@@ -93,7 +93,7 @@ const AuthByPhone = () => {
         </DialogHeader>
 
         <form
-          id="auth-by-phone-form"
+          id="request-code-form"
           noValidate
           onSubmit={form.handleSubmit(onSubmit)}
         >
@@ -105,7 +105,7 @@ const AuthByPhone = () => {
                 <Field data-invalid={fieldState.invalid}>
                   <IMaskInput
                     mask={PHONE_MASK}
-                    id="auth-by-phone"
+                      id="request-code"
                     name={field.name}
                     value={field.value}
                     inputRef={field.ref}
@@ -125,7 +125,7 @@ const AuthByPhone = () => {
 
             <Button
               type="submit"
-              form="auth-by-phone-form"
+              form="request-code-form"
               className="h-[55px] w-full rounded-[18px] text-body font-bold"
             >
               Получить код в SMS
@@ -137,4 +137,4 @@ const AuthByPhone = () => {
   );
 };
 
-export { AuthByPhone };
+export { RequestCode };

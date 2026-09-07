@@ -1,1 +1,1 @@
-export { AuthByPhone } from "./ui/AuthByPhone";
+export { RequestCode } from "./ui/RequestCode";
