@@ -15,4 +15,19 @@ async function requestCode(phone: string) {
   }
 }
 
-export { requestCode };
+async function verifyCode(code: string) {
+  try {
+    const res = await httpClient.post("/auth/verification/verify-code", {
+      body: { code },
+    });
+    return res;
+  } catch (error: unknown) {
+    if (isHttpError(error)) {
+      console.error("Произошла ошибка при проверке кода: " + error);
+    }
+    // TODO: Обработать uncaught ошибки (error.tsx)
+    throw error;
+  }
+}
+
+export { requestCode, verifyCode };
