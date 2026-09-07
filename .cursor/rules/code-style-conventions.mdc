@@ -1,0 +1,6 @@
+---
+alwaysApply: true
+---
+
+- Переменные хранящие Zod-схемы назвать в формате PascalCase.
+- Название переменных TypeScript конструкций "type" / "inerface" называть в формате TPascalCase / IPascalCase.
