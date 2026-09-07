@@ -17,17 +17,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { IMaskInput } from "react-imask";
 import { requestCode } from "../api/request";
+import { PHONE_MASK, PHONE_PLACEHOLDER } from "../model/consts";
 import {
-  authByPhoneSchema,
-  PHONE_MASK,
-  PHONE_PLACEHOLDER,
+  AuthByPhoneSchema,
   type TAuthByPhoneFormValues,
 } from "../model/schema";
 import { useState } from "react";
 
 const AuthByPhone = () => {
   const form = useForm<TAuthByPhoneFormValues>({
-    resolver: zodResolver(authByPhoneSchema),
+    resolver: zodResolver(AuthByPhoneSchema),
     defaultValues: {
       phoneNumber: "",
     },
