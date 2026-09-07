@@ -31,6 +31,7 @@ class SessionController {
   }
 
   @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const sessionToken = req.signedCookies[COOKIES.sessionToken] as
       | TCookies
